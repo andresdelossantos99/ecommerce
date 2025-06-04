@@ -1,14 +1,11 @@
 import {Module} from '@nestjs/common';
 import { ProductService } from './products.service';
 import { ProductController } from './products.controller';
+import { ProductsRepository } from './products.repository';
 
 @Module({
-    providers: [ProductService],
+    providers: [ProductService, ProductsRepository],
     controllers: [ProductController],
 })
 export class ProductsModule {}
-// implements NestModule{
-//     configure(consumer: MiddlewareConsumer) {
-//     //    consumer.apply(LoggerMiddleware).forRoutes('users');
-//     }
-//   }
+

@@ -13,7 +13,7 @@ import { OrderDetail } from './orders/orderDetail.entity';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: './.env.development',
+      envFilePath: './.env',
     }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],

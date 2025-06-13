@@ -1,0 +1,88 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Users } from 'src/users/Entyties/users.entity';
+import { Products } from 'src/products/entities/products.entity';
+import { Orders } from './order.entity';
+import { OrderDetails } from './orderDetail.entity';
+
+@Injectable()
+export class OrdersService {
+  constructor(
+    @InjectRepository(Users)
+    private readonly usersrRepository: Repository<Users>,
+    @InjectRepository(Orders)
+    private ordersRepository: Repository<Orders>,
+    @InjectRepository(Products)
+    private productsRepository: Repository<Products>,
+    @InjectRepository(OrderDetails)
+    private orderDetailsRepository: Repository<OrderDetails>,
+  ) {}
+
+  async create(userId: string, products: Partial<Products[]>) {
+    const user: Users | null = await this.usersrRepository.findOneBy({
+      id: userId,
+    });
+    if (!user) return 'The user does not exist';
+
+    const order = new Orders();
+    order.user = user;
+    order.date = new Date();
+    const newOrder = await this.ordersRepository.save(order);
+
+    let total = 0;
+
+    const productArray: Products[] = await Promise.all(
+      products.map(async (element) => {
+        const product: Products | null =
+          await this.productsRepository.findOneBy({
+            id: element?.id,
+          });
+        if (!product) {
+          throw new NotFoundException('There are no products');
+        }
+        total += Number(product.price);
+
+        if (product.stock <= 0) {
+          throw new BadRequestException(`Product ${product.name} has no stock`);
+        }
+        await this.productsRepository.update(
+          { id: product.id },
+          { stock: product.stock - 1 },
+        );
+        return product;
+      }),
+    );
+    const orderDetail = new OrderDetails();
+    orderDetail.order = newOrder;
+    orderDetail.price = Number(total.toFixed(2));
+    orderDetail.products = productArray;
+
+    await this.orderDetailsRepository.save(orderDetail);
+
+    return await this.ordersRepository.find({
+      where: { id: newOrder.id },
+      relations: {
+        orderDetail: true,
+      },
+    });
+  }
+  async getOrder(id: string) {
+    const order: Orders | null = await this.ordersRepository.findOne({
+      where: { id },
+      relations: {
+        orderDetail: {
+          products: true,
+        },
+      },
+    });
+    if (!order) {
+      return 'Order not found';
+    }
+    return order;
+  }
+}

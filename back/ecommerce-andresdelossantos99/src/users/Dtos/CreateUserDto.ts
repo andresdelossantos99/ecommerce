@@ -1,4 +1,5 @@
 export interface CreateUserDto {
+  id?: string;
   email: string;
   name: string;
   password: string;

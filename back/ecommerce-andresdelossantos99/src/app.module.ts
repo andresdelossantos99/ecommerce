@@ -4,34 +4,25 @@ import { ProductsModule } from './products/products.module';
 import { AuthModule } from './auth/auth.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { User } from './users/Entyties/users.entity';
-import { Product } from './products/entities/products.entity';
-import { Category } from './categories/category.entity';
-import { Order } from './orders/order.entity';
-import { OrderDetail } from './orders/orderDetail.entity';
+import typeorm from './config/typeorm';
+import { OrdersModule } from './orders/order.module';
+import { CategoryModule } from './categories/category.module';
+
 @Module({
   imports: [
+    UsersModule,
+    OrdersModule,
+    CategoryModule,
+    ProductsModule,
+    AuthModule,
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: './.env',
+      load: [typeorm],
     }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        database: configService.get('DB_NAME'),
-        host: configService.get('DB_HOST'),
-        port: configService.get('DB_PORT'),
-        username: configService.get('DB_USERNAME'),
-        password: configService.get('DB_PASSWORD'),
-        entities: [User, Product, Category, Order, OrderDetail],
-        synchronize: true,
-        logging: true,
-      }),
+      useFactory: (config: ConfigService) => config.get('typeorm')!,
     }),
-    UsersModule,
-    ProductsModule,
-    AuthModule,
   ],
   controllers: [],
   providers: [],

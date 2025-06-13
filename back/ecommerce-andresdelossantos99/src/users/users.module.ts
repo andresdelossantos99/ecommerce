@@ -2,12 +2,13 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UsersController } from './users.controller';
 import { LoggerMiddleware } from 'src/middlewares/logger.middleware';
-import { UserRepository } from './users.repository';
+import { Users } from './Entyties/users.entity';
+import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
-  providers: [UsersService, UserRepository],
+  imports: [TypeOrmModule.forFeature([Users])],
+  providers: [UsersService],
   controllers: [UsersController],
-  exports: [UserRepository],
 })
 export class UsersModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

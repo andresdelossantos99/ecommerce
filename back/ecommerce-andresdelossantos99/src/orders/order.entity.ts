@@ -1,4 +1,4 @@
-import { User } from 'src/users/Entyties/users.entity';
+import { Users } from 'src/users/Entyties/users.entity';
 import {
   Column,
   Entity,
@@ -7,16 +7,21 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { OrderDetail } from './orderDetail.entity';
+
+import { OrderDetails } from './orderDetail.entity';
+
 @Entity({ name: 'orders' })
-export class Order {
+export class Orders {
   @PrimaryGeneratedColumn('uuid')
   id: string;
-  @ManyToOne(() => User, (user) => user.orders)
-  user: User;
+
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   date: Date;
-  @OneToOne(() => OrderDetail, (orderDetail) => orderDetail.order)
-  @JoinColumn()
-  orderDetail: OrderDetail;
+
+  @OneToOne(() => OrderDetails, (orderDetail) => orderDetail.order)
+  orderDetail: OrderDetails;
+
+  @ManyToOne(() => Users, (user) => user.order)
+  @JoinColumn({ name: 'user_id' })
+  user: Users;
 }

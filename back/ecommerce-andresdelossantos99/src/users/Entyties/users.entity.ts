@@ -1,13 +1,12 @@
-import { Order } from 'src/orders/order.entity';
+import { Orders } from 'src/orders/order.entity';
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
-import { v4 as uuid } from 'uuid';
 
 @Entity({
   name: 'users',
 })
-export class User {
+export class Users {
   @PrimaryGeneratedColumn('uuid')
-  id: string = uuid();
+  id: string;
 
   @Column({ type: 'varchar', length: 50, nullable: false })
   name: string;
@@ -15,10 +14,10 @@ export class User {
   @Column({ type: 'varchar', length: 50, unique: true, nullable: false })
   email: string;
 
-  @Column({ type: 'varchar', length: 20, nullable: false })
+  @Column({ type: 'varchar', length: 100, nullable: false })
   password: string;
 
-  @Column({ type: 'int' })
+  @Column({ type: 'bigint' })
   phone: number;
 
   @Column({ type: 'varchar', length: 50 })
@@ -30,6 +29,9 @@ export class User {
   @Column({ type: 'varchar', length: 50 })
   city: string;
 
-  @OneToMany(() => Order, (order) => order.user)
-  orders: Order[];
+  @Column({ type: 'boolean', default: 'false' })
+  isAdmin: boolean;
+
+  @OneToMany(() => Orders, (order) => order.user)
+  order: Orders[];
 }

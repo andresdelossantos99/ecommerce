@@ -1,20 +1,18 @@
 import {
   Column,
   Entity,
-  JoinTable,
   ManyToMany,
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { v4 as uuid } from 'uuid';
-import { OrderDetail } from 'src/orders/orderDetail.entity';
-import { Category } from 'src/categories/category.entity';
+import { OrderDetails } from 'src/orders/orderDetail.entity';
+import { Categories } from 'src/categories/category.entity';
 @Entity({
   name: 'products',
 })
-export class Product {
+export class Products {
   @PrimaryGeneratedColumn('uuid')
-  id: string = uuid();
+  id: string;
   @Column({ type: 'varchar', length: 50, nullable: false })
   name: string;
   @Column({ type: 'text', nullable: false })
@@ -23,13 +21,12 @@ export class Product {
   price: number;
   @Column({ type: 'int', nullable: false })
   stock: number;
-  @Column({ type: 'varchar', default: 'https://example.com/default-image.png' })
-  imgUrl: string;
+  @Column({ type: 'text', default: 'No Image' })
+  imgUrl?: string;
 
-  @ManyToOne(() => Category, (category) => category.product)
-  category: Category;
+  @ManyToOne(() => Categories, (category) => category.product)
+  category: Categories;
 
-  @ManyToMany(() => OrderDetail, (orderDetail) => orderDetail.product)
-  @JoinTable()
-  orderDetails: OrderDetail[];
+  @ManyToMany(() => OrderDetails, (orderDetail) => orderDetail.products)
+  orderDetails: OrderDetails[];
 }

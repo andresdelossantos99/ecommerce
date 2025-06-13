@@ -1,13 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { UserRepository } from 'src/users/users.repository';
 import { SigninDto } from './Dtos/signin';
+import { Users } from 'src/users/Entyties/users.entity';
+import { Repository } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
 
 @Injectable()
 export class AuthService {
-  constructor(private userRepository: UserRepository) {}
-
-  signin(SigninDto: SigninDto) {
-    const { email, password } = SigninDto;
+  constructor(
+    @InjectRepository(Users)
+    private readonly userRepository: Repository<Users>,
+  ) {}
+  async signin(signinDto: SigninDto) {
+    const { email, password } = signinDto;
 
     if (
       !email ||
@@ -17,7 +21,7 @@ export class AuthService {
     ) {
       return { message: 'Email o password incorrectos' };
     }
-    const user = this.userRepository.findByEmail(email);
+    const user = await this.userRepository.findOneBy({ email });
     if (!user || user.password !== password) {
       return { message: 'Email o password incorrectos' };
     }

@@ -1,7 +1,14 @@
 import { Products } from 'src/products/entities/products.entity';
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  Unique,
+} from 'typeorm';
 
-@Entity({ name: 'categories' })
+@Entity('categories')
+@Unique(['name'])
 export class Categories {
   @PrimaryGeneratedColumn('uuid')
   id: string;

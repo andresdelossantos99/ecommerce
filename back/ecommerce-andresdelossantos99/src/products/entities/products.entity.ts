@@ -4,12 +4,13 @@ import {
   ManyToMany,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Unique,
 } from 'typeorm';
 import { OrderDetails } from 'src/orders/orderDetail.entity';
 import { Categories } from 'src/categories/category.entity';
-@Entity({
-  name: 'products',
-})
+
+@Entity('products')
+@Unique(['name'])
 export class Products {
   @PrimaryGeneratedColumn('uuid')
   id: string;

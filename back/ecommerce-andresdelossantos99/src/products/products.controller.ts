@@ -11,6 +11,10 @@ export class ProductController {
   create() {
     return this.productService.create();
   }
+  @Get()
+  findAll() {
+    return this.productService.findAll();
+  }
   // @Get()
   // getProducts(@Query('page') page: string, @Query('limit') limit: string) {
   //   const pageNumber = page ? +page : 1;

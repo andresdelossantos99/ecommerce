@@ -9,8 +9,8 @@ export class CategoriesController {
   create() {
     return this.categoriesService.addCategories();
   }
-  //   @Get()
-  //   findAll() {
-  //     return this.categoriesService.findAll();
-  //   }
+  @Get()
+  findAll() {
+    return this.categoriesService.findAll();
+  }
 }

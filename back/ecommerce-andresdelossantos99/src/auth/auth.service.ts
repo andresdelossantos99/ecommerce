@@ -1,33 +1,57 @@
-import { Injectable } from '@nestjs/common';
-import { SigninDto } from './Dtos/signin';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { CreateUserDto, LoginUserDto } from 'src/users/Dtos/CreateUserDto';
 import { Users } from 'src/users/Entyties/users.entity';
 import { Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
+import * as bcrypt from 'bcrypt';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
   constructor(
     @InjectRepository(Users)
-    private readonly userRepository: Repository<Users>,
+    private readonly usersRepository: Repository<Users>,
+    private readonly jwtService: JwtService,
   ) {}
-  async signin(signinDto: SigninDto) {
-    const { email, password } = signinDto;
+  async signIn(credentials: LoginUserDto) {
+    const findUser: Users | null = await this.usersRepository.findOneBy({
+      email: credentials.email,
+    });
+    if (!findUser) throw new BadRequestException('Bad Credentials');
 
-    if (
-      !email ||
-      !password ||
-      typeof email !== 'string' ||
-      typeof password !== 'string'
-    ) {
-      return { message: 'Email o password incorrectos' };
-    }
-    const user = await this.userRepository.findOneBy({ email });
-    if (!user || user.password !== password) {
-      return { message: 'Email o password incorrectos' };
-    }
-    return { message: `Bienvenido ${user.name}` };
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    const passwordMatch = await bcrypt.compare(
+      credentials.password,
+      findUser.password,
+    );
+    if (!passwordMatch) throw new BadRequestException('Bad Credentials');
+    const payload = {
+      id: findUser.id,
+      email: findUser.email,
+      isAdmin: findUser.isAdmin,
+    };
+
+    const token = this.jwtService.sign(payload);
+    return token;
   }
-  getAuths() {
-    return 'Get all Auths';
+  async createUser(user: CreateUserDto) {
+    const findUser = await this.usersRepository.findOneBy({
+      email: user.email,
+    });
+    if (findUser) {
+      throw new BadRequestException('user already registered previously');
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    const hashedPassword = await bcrypt.hash(user.password, 10);
+
+    const newUser = await this.usersRepository.save({
+      ...user,
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      password: hashedPassword,
+    });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-unsafe-assignment
+    const { password, ...userWithoutPassword } = newUser;
+    return userWithoutPassword;
   }
 }

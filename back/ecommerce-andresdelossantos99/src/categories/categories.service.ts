@@ -19,4 +19,7 @@ export class CategoriesService {
 
     return 'This action adds a new category';
   }
+  async findAll(): Promise<Categories[]> {
+    return this.categoriesRepository.find();
+  }
 }

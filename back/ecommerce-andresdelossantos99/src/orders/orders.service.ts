@@ -23,11 +23,13 @@ export class OrdersService {
     private orderDetailsRepository: Repository<OrderDetails>,
   ) {}
 
-  async create(userId: string, products: Partial<Products[]>) {
+  async create(userId: string, products: Partial<Products>[]) {
     const user: Users | null = await this.usersrRepository.findOneBy({
       id: userId,
     });
-    if (!user) return 'The user does not exist';
+    if (!user) {
+      throw new NotFoundException('The user does not exist');
+    }
 
     const order = new Orders();
     order.user = user;
@@ -81,7 +83,7 @@ export class OrdersService {
       },
     });
     if (!order) {
-      return 'Order not found';
+      throw new NotFoundException('Order Not Found');
     }
     return order;
   }

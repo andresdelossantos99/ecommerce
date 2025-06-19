@@ -35,10 +35,13 @@ export class ProductService {
 
     return 'Products Added';
   }
+  async findAll(): Promise<Products[]> {
+    return this.productsRepository.find();
+  }
+  // getProducts(page?: number, limit?: number): Product[] {
+  //   return this.productsRepository.getPaginatedProducts(page, limit);
+  // }
 }
-// getProducts(page?: number, limit?: number): Product[] {
-//   return this.productsRepository.getPaginatedProducts(page, limit);
-// }
 
 // getProductById(id: number) {
 //   return this.productsRepository.findOneBy(id);
@@ -51,4 +54,4 @@ export class ProductService {
 // }
 // createProduct(product: CreateProductDto) {
 //   return this.productsRepository.createProduct(product);
-// }
+// //}

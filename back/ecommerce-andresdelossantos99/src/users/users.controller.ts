@@ -1,27 +1,38 @@
-import { Controller, Get, Post, Body, UseGuards, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Body,
+  UseGuards,
+  Query,
+  Param,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
-import { CreateUserDto } from './Dtos/CreateUserDto';
 import { AuthGuard } from 'src/auth/auth.guard';
+import { Roles } from 'src/decorators/role.decorator';
+import { Role } from 'src/roles.enum';
+import { RolesGuard } from 'src/auth/Dtos/role.guard';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
+  @ApiBearerAuth()
   @Get()
-  @UseGuards(AuthGuard)
+  @Roles(Role.Admin)
+  @UseGuards(AuthGuard, RolesGuard)
   getUsers(@Query('page') page: string, @Query('limit') limit: string) {
     const pageNumber = page ? +page : 1;
     const limitNumber = limit ? +limit : 5;
 
     return this.usersService.getUsers(pageNumber, limitNumber);
   }
-  // @Get(':id')
-  // @UseGuards(AuthGuard)
-  // getUserById(@Param('id') id: string) {
-  //   return this.usersService.getUserById(Number(id));
-  // }
-  @Post()
-  createUser(@Body() user: CreateUserDto) {
-    return this.usersService.createUser(user);
+  @ApiBearerAuth()
+  @Get(':id')
+  @Roles(Role.Admin)
+  @UseGuards(AuthGuard, RolesGuard)
+  getUserById(@Param('id', new ParseUUIDPipe()) id: string) {
+    return this.usersService.getUserById(id);
   }
   // @Put(':id')
   // @UseGuards(AuthGuard)

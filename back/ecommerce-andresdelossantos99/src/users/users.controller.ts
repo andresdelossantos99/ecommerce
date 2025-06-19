@@ -13,14 +13,14 @@ import { Roles } from 'src/decorators/role.decorator';
 import { Role } from 'src/roles.enum';
 import { RolesGuard } from 'src/auth/Dtos/role.guard';
 import { ApiBearerAuth } from '@nestjs/swagger';
-
+@UseGuards(AuthGuard)
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
   @ApiBearerAuth()
   @Get()
   @Roles(Role.Admin)
-  @UseGuards(AuthGuard, RolesGuard)
+  @UseGuards(RolesGuard)
   getUsers(@Query('page') page: string, @Query('limit') limit: string) {
     const pageNumber = page ? +page : 1;
     const limitNumber = limit ? +limit : 5;
@@ -29,8 +29,6 @@ export class UsersController {
   }
   @ApiBearerAuth()
   @Get(':id')
-  @Roles(Role.Admin)
-  @UseGuards(AuthGuard, RolesGuard)
   getUserById(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.usersService.getUserById(id);
   }
@@ -49,8 +47,10 @@ export class UsersController {
   //   }
   //   return { id: updateUser.id };
   // }
+  // @ApiBearerAuth()
   // @Delete(':id')
-  // @UseGuards(AuthGuard)
+  //@Roles(Role.Admin)
+  // @UseGuards(AuthGuard, RolesGuard)
   // async deleteUser(@Param('id') id: string) {
   //   const result = await this.usersService.deleteUserById(Number(id));
   //   if (!result) return { message: 'User not found' };

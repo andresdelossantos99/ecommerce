@@ -1,4 +1,4 @@
-import { PickType, ApiProperty } from '@nestjs/swagger';
+import { PickType, ApiProperty, ApiHideProperty } from '@nestjs/swagger';
 import {
   IsEmail,
   IsEmpty,
@@ -59,10 +59,7 @@ export class CreateUserDto {
   @IsString()
   @Length(5, 20)
   city: string;
-  @ApiProperty({
-    description: 'Reserved field to define if the user has admin privileges',
-    default: false,
-  })
+  @ApiHideProperty()
   @IsEmpty()
   isAdmin?: boolean;
 }

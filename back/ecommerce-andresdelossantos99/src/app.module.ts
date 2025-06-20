@@ -12,9 +12,9 @@ import { JwtModule } from '@nestjs/jwt';
 
 @Module({
   imports: [
-    UsersModule,
-    ProductsModule,
     AuthModule,
+    ProductsModule,
+    UsersModule,
     ConfigModule.forRoot({
       isGlobal: true,
       load: [typeorm],

@@ -1,19 +1,24 @@
 import { Controller, Get } from '@nestjs/common';
 import { ProductService } from './products.service';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 // import { CreateProductDto } from './Dtos/CreateProductDto';
 // import { AuthGuard } from 'src/auth/auth.guard';
-
+@ApiTags('products')
 @Controller('products')
 export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
-  @Get('seeder')
-  create() {
-    return this.productService.create();
-  }
   @Get()
+  @ApiOperation({ summary: 'Get all products' })
+  @ApiResponse({ status: 200, description: 'Product list' })
   findAll() {
     return this.productService.findAll();
+  }
+  @Get('seeder')
+  @ApiOperation({ summary: 'Preload products from JSON' })
+  @ApiResponse({ status: 201, description: 'Preloaded products' })
+  create() {
+    return this.productService.create();
   }
   // @Get()
   // getProducts(@Query('page') page: string, @Query('limit') limit: string) {

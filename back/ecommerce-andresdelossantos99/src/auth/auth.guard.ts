@@ -4,7 +4,6 @@ import { Request } from 'express';
 import { Observable } from 'rxjs';
 import { Role } from 'src/roles.enum';
 
-// Extend Express Request interface to include 'user'
 declare module 'express' {
   export interface Request {
     user?: any;
@@ -44,7 +43,6 @@ export class AuthGuard implements CanActivate {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       request.user = user;
 
-      console.log(user);
       return true;
     } catch (error) {
       console.log(error);

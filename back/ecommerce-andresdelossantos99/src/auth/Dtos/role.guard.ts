@@ -1,4 +1,9 @@
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
 import { Role } from 'src/roles.enum';
@@ -18,7 +23,17 @@ export class RolesGuard implements CanActivate {
     ]);
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const user = request.user;
+    if (!user) {
+      throw new ForbiddenException('Forbidden Resource');
+    }
 
-    return requiredRoles.some((role) => user.roles.includes(role));
+    const hasRole = requiredRoles.some((role) => user.roles.includes(role));
+
+    if (!hasRole) {
+      throw new ForbiddenException('Forbidden Resource');
+    }
+
+    return true;
   }
 }
+// return requiredRoles.some((role) => user.roles.includes(role));

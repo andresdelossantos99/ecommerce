@@ -6,17 +6,25 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { Products } from 'src/products/entities/products.entity';
+import { ApiProperty } from '@nestjs/swagger';
+import { OrderProductDto } from './order-product.dto';
 
 export class CreateOrderDto {
-  @IsNotEmpty()
+  @ApiProperty({
+    description: 'User ID',
+    example: 'b3fd4e28-0d94-4b36-9efc-44d3ef8ddc49',
+  })
   @IsUUID()
+  @IsNotEmpty()
   userId: string;
 
-  @IsNotEmpty()
+  @ApiProperty({
+    description: 'List of products for the order',
+    type: [OrderProductDto],
+  })
   @IsArray()
   @ArrayMinSize(1)
   @ValidateNested({ each: true })
-  @Type(() => Products)
-  products: Partial<Products>[];
+  @Type(() => OrderProductDto)
+  products: OrderProductDto[];
 }

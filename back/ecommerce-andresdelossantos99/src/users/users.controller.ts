@@ -5,6 +5,7 @@ import {
   UseGuards,
   Query,
   Param,
+  ForbiddenException,
   ParseUUIDPipe,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
@@ -13,47 +14,32 @@ import { Roles } from 'src/decorators/role.decorator';
 import { Role } from 'src/roles.enum';
 import { RolesGuard } from 'src/auth/Dtos/role.guard';
 import { ApiBearerAuth } from '@nestjs/swagger';
+import { JwtPayload } from 'src/auth/jwt-payload.interface';
+import { User } from 'src/decorators/user.decorator';
 @UseGuards(AuthGuard)
+@ApiBearerAuth()
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
-  @ApiBearerAuth()
-  @Get()
+
+  @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.Admin)
-  @UseGuards(RolesGuard)
+  @Get()
   getUsers(@Query('page') page: string, @Query('limit') limit: string) {
     const pageNumber = page ? +page : 1;
     const limitNumber = limit ? +limit : 5;
 
     return this.usersService.getUsers(pageNumber, limitNumber);
   }
-  @ApiBearerAuth()
+  @UseGuards(AuthGuard)
   @Get(':id')
-  getUserById(@Param('id', new ParseUUIDPipe()) id: string) {
-    return this.usersService.getUserById(id);
+  getUserById(
+    @Param('id', ParseUUIDPipe) id: string,
+    @User() user: JwtPayload,
+  ) {
+    if (user.roles.includes(Role.Admin) || user.id === id) {
+      return this.usersService.getUserById(id);
+    }
+    throw new ForbiddenException('You can only access your own profile');
   }
-  // @Put(':id')
-  // @UseGuards(AuthGuard)
-  // async updateUserById(
-  //   @Param('id') id: string,
-  //   @Body() updateData: Partial<CreateUserDto>,
-  // ) {
-  //   const updateUser = await this.usersService.updateUserById(
-  //     Number(id),
-  //     updateData,
-  //   );
-  //   if (!updateUser) {
-  //     return { messsage: 'Usuario no encontrado' };
-  //   }
-  //   return { id: updateUser.id };
-  // }
-  // @ApiBearerAuth()
-  // @Delete(':id')
-  //@Roles(Role.Admin)
-  // @UseGuards(AuthGuard, RolesGuard)
-  // async deleteUser(@Param('id') id: string) {
-  //   const result = await this.usersService.deleteUserById(Number(id));
-  //   if (!result) return { message: 'User not found' };
-  //   return result;
-  // }
 }

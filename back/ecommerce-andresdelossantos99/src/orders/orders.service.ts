@@ -40,6 +40,9 @@ export class OrdersService {
 
     const productArray: Products[] = await Promise.all(
       products.map(async (element) => {
+        if (!element?.id) {
+          throw new BadRequestException('Each product must have an id');
+        }
         const product: Products | null =
           await this.productsRepository.findOneBy({
             id: element?.id,
@@ -47,11 +50,10 @@ export class OrdersService {
         if (!product) {
           throw new NotFoundException('There are no products');
         }
-        total += Number(product.price);
-
         if (product.stock <= 0) {
           throw new BadRequestException(`Product ${product.name} has no stock`);
         }
+        total += Number(product.price);
         await this.productsRepository.update(
           { id: product.id },
           { stock: product.stock - 1 },

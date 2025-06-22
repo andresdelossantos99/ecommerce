@@ -17,7 +17,7 @@ export class CategoriesService {
 
     await this.categoriesRepository.upsert(categories, ['name']);
 
-    return 'This action adds a new category';
+    return 'Categories Added';
   }
   async findAll(): Promise<Categories[]> {
     return this.categoriesRepository.find();

@@ -14,11 +14,11 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { AuthGuard } from 'src/auth/auth.guard';
+import { UpdateProductDto } from './Dtos/UpdateProductDto';
 import { RolesGuard } from 'src/auth/Dtos/role.guard';
 import { Roles } from 'src/decorators/role.decorator';
 import { Role } from 'src/roles.enum';
-import { AuthGuard } from 'src/auth/auth.guard';
-import { UpdateProductDto } from './Dtos/UpdateProductDto';
 @ApiTags('products')
 @Controller('products')
 export class ProductController {
@@ -33,9 +33,6 @@ export class ProductController {
   @ApiOperation({ summary: 'Preload products from JSON' })
   @ApiResponse({ status: 201, description: 'Preloaded products' })
   @ApiResponse({ status: 403, description: 'Forbidden. Only admin alowed' })
-  @ApiBearerAuth()
-  @Roles(Role.Admin)
-  @UseGuards(AuthGuard, RolesGuard)
   @Get('seeder')
   create() {
     return this.productService.create();

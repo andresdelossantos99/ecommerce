@@ -1,4 +1,9 @@
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
 import { Observable } from 'rxjs';
@@ -19,11 +24,11 @@ export class AuthGuard implements CanActivate {
 
     const authorization = request.headers.authorization;
 
-    if (!authorization) return false;
+    if (!authorization) throw new UnauthorizedException('Token not provided');
 
     const token = authorization.split(' ')[1];
 
-    if (!token) return false;
+    if (!token) throw new UnauthorizedException('Token format invalid');
 
     const secret = process.env.JWT_SECRET;
 
@@ -44,8 +49,9 @@ export class AuthGuard implements CanActivate {
       request.user = user;
 
       return true;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
-      console.log(error);
+      throw new UnauthorizedException('Invalid or missing token');
       return false;
     }
   }

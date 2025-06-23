@@ -42,3 +42,7 @@ export class UpdateProductDto {
   @IsString()
   imgUrl: string;
 }
+export class ProductResponseDto extends UpdateProductDto {
+  @ApiProperty()
+  id: string;
+}

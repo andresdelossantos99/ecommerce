@@ -68,12 +68,12 @@ export class OrdersService {
 
     await this.orderDetailsRepository.save(orderDetail);
 
-    return await this.ordersRepository.find({
-      where: { id: newOrder.id },
-      relations: {
-        orderDetail: true,
-      },
-    });
+    return {
+      id: newOrder.id,
+      date: newOrder.date,
+      price: Number(orderDetail.price),
+      products: productArray,
+    };
   }
   async getOrder(id: string) {
     const order: Orders | null = await this.ordersRepository.findOne({
@@ -87,6 +87,31 @@ export class OrdersService {
     if (!order) {
       throw new NotFoundException('Order Not Found');
     }
-    return order;
+    return {
+      id: order.id,
+      date: order.date,
+      price: Number(order.orderDetail.price),
+      products: order.orderDetail.products,
+    };
+  }
+  async getOrdersByUser(userId: string) {
+    const orders = await this.ordersRepository.find({
+      where: { user: { id: userId } },
+      relations: {
+        orderDetail: {
+          products: true,
+        },
+      },
+    });
+
+    if (!orders.length) {
+      throw new NotFoundException('This user has no orders');
+    }
+    return orders.map((order) => ({
+      id: order.id,
+      date: order.date,
+      price: Number(order.orderDetail.price),
+      products: order.orderDetail.products,
+    }));
   }
 }

@@ -12,9 +12,11 @@ import { JwtModule } from '@nestjs/jwt';
 
 @Module({
   imports: [
-    AuthModule,
     ProductsModule,
+    CategoryModule,
+    AuthModule,
     UsersModule,
+    OrdersModule,
     ConfigModule.forRoot({
       isGlobal: true,
       load: [typeorm],
@@ -28,8 +30,6 @@ import { JwtModule } from '@nestjs/jwt';
       signOptions: { expiresIn: '60m' },
       secret: process.env.JWT_SECRET,
     }),
-    OrdersModule,
-    CategoryModule,
     FileUploadModule,
   ],
   controllers: [],

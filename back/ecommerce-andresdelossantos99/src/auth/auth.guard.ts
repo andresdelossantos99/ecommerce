@@ -52,7 +52,6 @@ export class AuthGuard implements CanActivate {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       throw new UnauthorizedException('Invalid or missing token');
-      return false;
     }
   }
 }

@@ -1,10 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Products } from './entities/products.entity';
 import { Repository } from 'typeorm';
 import * as data from '../data.json';
 import { Categories } from 'src/categories/category.entity';
-import { UpdateProductDto } from './Dtos/UpdateProductDto';
 
 @Injectable()
 export class ProductService {
@@ -33,19 +32,7 @@ export class ProductService {
     });
 
     await this.productsRepository.upsert(products, ['name']);
-
     return 'Products Added';
-  }
-  async update(
-    id: string,
-    updateproductDto: UpdateProductDto,
-  ): Promise<Products> {
-    const product = await this.productsRepository.findOneBy({ id });
-    if (!product) {
-      throw new NotFoundException('Product not found');
-    }
-    Object.assign(product, updateproductDto);
-    return await this.productsRepository.save(product);
   }
   async findAll(): Promise<Products[]> {
     return this.productsRepository.find();

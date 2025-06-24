@@ -14,11 +14,14 @@ import { FileUploadService } from './file-upload.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { ApiBearerAuth } from '@nestjs/swagger';
+import { Roles } from 'src/decorators/role.decorator';
+import { Role } from 'src/roles.enum';
 @UseGuards(AuthGuard)
+@ApiBearerAuth()
 @Controller('files')
 export class FileUploadController {
   constructor(private readonly fileUploadService: FileUploadService) {}
-  @ApiBearerAuth()
+  @Roles(Role.Admin)
   @Post('uploadImage/:productId')
   @UseInterceptors(FileInterceptor('file'))
   uploadImage(

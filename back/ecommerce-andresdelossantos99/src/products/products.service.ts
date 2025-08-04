@@ -37,4 +37,10 @@ export class ProductService {
   async findAll(): Promise<Products[]> {
     return this.productsRepository.find();
   }
+  async getProduct(id: string) {
+    const product: Products | null = await this.productsRepository.findOne({
+      where: { id },
+    });
+    return product;
+  }
 }

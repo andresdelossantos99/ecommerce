@@ -12,17 +12,23 @@ import { UsersService } from './users.service';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { Roles } from 'src/decorators/role.decorator';
 import { Role } from 'src/roles.enum';
-import { RolesGuard } from 'src/auth/Dtos/role.guard';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { JwtPayload } from 'src/auth/jwt-payload.interface';
 import { User } from 'src/decorators/user.decorator';
 @UseGuards(AuthGuard)
 @ApiBearerAuth()
+@ApiTags('users')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
-
-  @UseGuards(AuthGuard, RolesGuard)
+  @ApiOperation({ summary: 'Get all users' })
+  @ApiResponse({ status: 200, description: 'Users list' })
+  @UseGuards(AuthGuard)
   @Roles(Role.Admin)
   @Get()
   getUsers(@Query('page') page: string, @Query('limit') limit: string) {
@@ -31,6 +37,8 @@ export class UsersController {
 
     return this.usersService.getUsers(pageNumber, limitNumber);
   }
+  @ApiOperation({ summary: 'Get user by id' })
+  @ApiResponse({ status: 200, description: 'Users by id' })
   @UseGuards(AuthGuard)
   @Get(':id')
   getUserById(

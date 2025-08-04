@@ -1,6 +1,11 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
 import { ProductService } from './products.service';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 @ApiTags('products')
 @Controller('products')
 export class ProductController {
@@ -14,9 +19,15 @@ export class ProductController {
   }
   @ApiOperation({ summary: 'Preload products from JSON' })
   @ApiResponse({ status: 201, description: 'Preloaded products' })
-  @ApiResponse({ status: 403, description: 'Forbidden. Only admin alowed' })
   @Get('seeder')
   create() {
     return this.productService.create();
+  }
+  @ApiOperation({ summary: 'Get Product By Id' })
+  @ApiResponse({ status: 201, description: 'Product:' })
+  @ApiBearerAuth()
+  @Get(':id')
+  getProductById(@Param('id', ParseUUIDPipe) id: string) {
+    return this.productService.getProduct(id);
   }
 }
